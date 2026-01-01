@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>জীববিজ্ঞান অধ্যায় ৯: দৃঢ়তা ও চলন — উন্নত ওয়েব অ্যানিমেশন টিচিং এইড</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --muted:#9fb0d0;
+      --text:#e8efff;
+      --accent:#7aa2ff;
+      --accent2:#7cffc6;
+      --warn:#ffcf70;
+      --danger:#ff6b6b;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Bengali", "Noto Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(122,162,255,.25), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 20%, rgba(124,255,198,.18), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      padding:18px 16px 8px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    header .top{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      justify-content:space-between;
+    }
+    h1{
+      font-size: clamp(18px, 2.6vw, 26px);
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:14px;
+      margin:6px 0 0;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 16px 28px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      main{grid-template-columns: 1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card header{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+    .card header h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background: rgba(0,0,0,.15);
+      white-space:nowrap;
+    }
+    .content{padding:14px}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1 1 240px}
+    label{display:block; font-size:13px; color:var(--muted); margin:10px 0 6px}
+    input[type="range"]{width:100%}
+    select, button{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+    }
+    button{
+      cursor:pointer;
+      transition: transform .05s ease, background .2s ease;
+    }
+    button:hover{background: rgba(122,162,255,.18)}
+    button:active{transform: scale(.99)}
+    .btnRow{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+    .btnRow3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px}
+    .kpi{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 10px;
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .box .t{font-size:12px; color:var(--muted)}
+    .kpi .box .v{
+      font-size:16px;
+      margin-top:4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hint{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.14);
+      color: var(--muted);
+      font-size:13px;
+      background: rgba(255,255,255,.02);
+    }
+    canvas{
+      width:100%;
+      height:450px;
+      display:block;
+      background:
+        radial-gradient(700px 340px at 40% 20%, rgba(122,162,255,.12), transparent 60%),
+        radial-gradient(600px 300px at 70% 80%, rgba(124,255,198,.10), transparent 60%),
+        rgba(0,0,0,.18);
+    }
+    .legend{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      color:var(--muted);
+      font-size:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 3px rgba(122,162,255,.2);}
+    .dot2{background:var(--danger);box-shadow:0 0 0 3px rgba(255,107,107,.2);}
+    .dot3{background:var(--accent2);box-shadow:0 0 0 3px rgba(124,255,198,.2);}
+    .steps{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .steps li{margin:8px 0}
+    .mini{font-size:12px; color:var(--muted); margin-top:8px;}
+    .warn{color: var(--warn); font-weight:700;}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+    }
+    .quiz{
+      margin-top:10px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+    }
+    .opt{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      margin-top:8px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .opt input{margin-top:2px}
+    .status{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <h1>জীববিজ্ঞান (অধ্যায় ৯): দৃঢ়তা ও চলন — ইন্টার‍্যাক্টিভ অ্যানিমেশন</h1>
+        <p class="sub">শ্রেণি ৯–১০ (বাংলাদেশ) | Bone–Muscle–Joint Interaction | কুইজ + লেবেল + কন্ট্রোল</p>
+      </div>
+      <div class="pill">✅ কী: <span class="kbd">Space</span> Play/Pause • <span class="kbd">G</span> Grid • <span class="kbd">L</span> Labels</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- CANVAS -->
+    <section class="card">
+      <header>
+        <h2>
+          <span>ভিজ্যুয়াল ডেমো: কঙ্কাল–পেশি–সন্ধি</span>
+          <span class="pill">মোড: <span id="modeBadge">হাত ভাঁজ/সোজা</span></span>
+        </h2>
+      </header>
+      <canvas id="bioCanvas" width="980" height="560" aria-label="Firmness and locomotion canvas"></canvas>
+      <div class="legend">
+        <div class="row" style="gap:8px;">
+          <span class="chip"><span class="dot"></span> অস্থি (Bone)</span>
+          <span class="chip"><span class="dot dot2"></span> পেশি (Muscle)</span>
+          <span class="chip"><span class="dot dot3"></span> টেন্ডন (Tendon)</span>
+        </div>
+        <div class="row" style="gap:8px;">
+          <span class="chip">লক্ষ্য: পেশি <b>সংকুচিত</b> হলে অস্থি <b>ঘুরে</b> → চলন</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="card">
+      <header>
+        <h2>
+          <span>কন্ট্রোল প্যানেল + POE + কুইজ</span>
+          <span class="pill">শিক্ষণ কৌশল: প্রশ্ন–উত্তর, পর্যবেক্ষণ</span>
+        </h2>
+      </header>
+
+      <div class="content">
+        <div class="row">
+          <div class="col">
+            <label for="demoMode">ডেমো নির্বাচন</label>
+            <select id="demoMode">
+              <option value="arm">হাত (Elbow Joint) ভাঁজ/সোজা</option>
+              <option value="walk">হাঁটা (Leg Swing) সিমুলেশন</option>
+              <option value="injury">ইনজুরি ডেমো (পেশি দুর্বল/টেন্ডন ছিঁড়ে)</option>
+            </select>
+
+            <label for="contraction">পেশির সংকোচন (%) : <span id="conOut" class="warn">55</span></label>
+            <input id="contraction" type="range" min="10" max="90" step="1" value="55" />
+
+            <label for="load">লোড/ওজন (প্রভাব) : <span id="loadOut" class="warn">3</span></label>
+            <input id="load" type="range" min="0" max="8" step="1" value="3" />
+
+            <label for="speed">অ্যানিমেশন স্পিড</label>
+            <input id="speed" type="range" min="0" max="1" step="0.01" value="0.35" />
+
+            <div class="btnRow3">
+              <button id="btnFlex">Flex (ভাঁজ)</button>
+              <button id="btnExtend">Extend (সোজা)</button>
+              <button id="btnAuto">Auto Walk</button>
+            </div>
+
+            <div class="btnRow">
+              <button id="btnReset">Reset</button>
+              <button id="btnExplain">Explain (ব্যাখ্যা)</button>
+            </div>
+
+            <div class="hint" id="poeBox">
+              <b>Prediction:</b> সংকোচন বাড়ালে হাত বেশি ভাঁজ হবে।<br/>
+              <b>Observation:</b> স্লাইডার টেনে/বোতাম চাপ দিয়ে দেখো।<br/>
+              <b>Explanation:</b> পেশি টেন্ডন দিয়ে অস্থি টানে → সন্ধিতে ঘূর্ণন → চলন।
+            </div>
+
+            <ol class="steps">
+              <li><span class="warn">দৃঢ়তা:</span> কঙ্কাল দেহকে আকার ও ভর দেয়।</li>
+              <li><span class="warn">চলন:</span> সন্ধি + পেশির টান/ঢিলা → অস্থি নড়াচড়া।</li>
+              <li><span class="warn">বিরোধী পেশি:</span> এক পেশি সংকুচিত হলে অন্যটি প্রসারিত হয়।</li>
+            </ol>
+
+            <div class="mini">ক্লাস টিপ: “পেশি নিজে অস্থির সাথে যুক্ত থাকে কি?”—প্রশ্ন করে <b>টেন্ডন</b> দেখান।</div>
+          </div>
+
+          <div class="col">
+            <div class="kpi">
+              <div class="box">
+                <div class="t">সন্ধির কোণ (θ)</div>
+                <div class="v" id="angOut">—</div>
+              </div>
+              <div class="box">
+                <div class="t">পেশির অবস্থা</div>
+                <div class="v" id="musOut">—</div>
+              </div>
+              <div class="box">
+                <div class="t">চলনের অবস্থা</div>
+                <div class="v" id="movOut">—</div>
+              </div>
+              <div class="box">
+                <div class="t">লোড প্রভাব</div>
+                <div class="v" id="ldOut">—</div>
+              </div>
+            </div>
+
+            <!-- QUIZ -->
+            <div class="quiz">
+              <div style="font-weight:700; margin-bottom:6px;">দ্রুত কুইজ (MCQ)</div>
+              <div style="color:var(--muted); font-size:13px;">প্রশ্ন: চলন ঘটাতে মূলত কোনটি কাজ করে?</div>
+
+              <label class="opt"><input type="radio" name="q1" value="A" /> কেবল অস্থি</label>
+              <label class="opt"><input type="radio" name="q1" value="B" /> কেবল পেশি</label>
+              <label class="opt"><input type="radio" name="q1" value="C" /> পেশি + অস্থি + সন্ধি</label>
+              <label class="opt"><input type="radio" name="q1" value="D" /> কেবল রক্ত</label>
+
+              <div class="btnRow" style="margin-top:10px;">
+                <button id="btnCheck">Check Answer</button>
+                <button id="btnNewQ">New Question</button>
+              </div>
+
+              <div class="status" id="quizStatus">উত্তর নির্বাচন করে “Check Answer” চাপুন।</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+    const fmt = (n,d=0)=>Number(n).toFixed(d);
+
+    // ---------- Canvas ----------
+    const canvas = $("bioCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvasToDisplaySize(){
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if(canvas.width !== w || canvas.height !== h){
+        canvas.width = w; canvas.height = h;
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    // ---------- State ----------
+    const state = {
+      mode: "arm",
+      contraction: 55, // %
+      load: 3,
+      speed: 0.35,
+      t: 0,
+      playing: true,
+      auto: false,
+      showGrid: false,
+      showLabels: true,
+      // injury flags
+      tendonTorn: false,
+      weakMuscle: false
+    };
+
+    // ---------- UI ----------
+    const modeSel = $("demoMode");
+    const conR = $("contraction");
+    const loadR = $("load");
+    const spR = $("speed");
+
+    const conOut = $("conOut");
+    const loadOut = $("loadOut");
+
+    function syncUI(){
+      modeSel.value = state.mode;
+      conR.value = state.contraction;
+      loadR.value = state.load;
+      spR.value = state.speed;
+      conOut.textContent = state.contraction;
+      loadOut.textContent = state.load;
+      $("modeBadge").textContent =
+        state.mode === "arm" ? "হাত ভাঁজ/সোজা" :
+        state.mode === "walk" ? "হাঁটা সিমুলেশন" : "ইনজুরি ডেমো";
+    }
+
+    function updatePOE(){
+      const c = state.contraction;
+      let text = "";
+      if(state.mode === "arm"){
+        text = `সংকোচন ${c}% হলে বাইসেপস টান বেশি → কনুই বেশি ভাঁজ হবে।`;
+      }else if(state.mode === "walk"){
+        text = `সংকোচন পরিবর্তনে পা দোলার (swing) কোণ বদলাবে → হাঁটার গতি/ধাপ বদলায়।`;
+      }else{
+        text = `ইনজুরিতে টেন্ডন ছিঁড়ে গেলে টান কমে → চলন কম/বন্ধ হতে পারে।`;
+      }
+      $("poeBox").innerHTML =
+        `<b>Prediction:</b> ${text}<br/>` +
+        `<b>Observation:</b> স্লাইডার/বোতাম দিয়ে পরিবর্তন দেখো।<br/>` +
+        `<b>Explanation:</b> পেশি টেন্ডন দিয়ে অস্থিকে টানে; সন্ধিতে ঘূর্ণন/দোলন হয়।`;
+    }
+
+    function updateKPIs(theta, muscleState, moveState){
+      $("angOut").textContent = `${fmt(theta,0)}°`;
+      $("musOut").textContent = muscleState;
+      $("movOut").textContent = moveState;
+      $("ldOut").textContent = state.load === 0 ? "লোড নেই" : `লোড = ${state.load}`;
+    }
+
+    modeSel.addEventListener("change", ()=>{
+      state.mode = modeSel.value;
+      state.auto = false;
+      // injury defaults
+      state.tendonTorn = (state.mode === "injury");
+      state.weakMuscle = false;
+      syncUI();
+      updatePOE();
+      setQuizForMode();
+    });
+
+    conR.addEventListener("input", ()=>{
+      state.contraction = parseInt(conR.value,10);
+      conOut.textContent = state.contraction;
+      updatePOE();
+    });
+
+    loadR.addEventListener("input", ()=>{
+      state.load = parseInt(loadR.value,10);
+      loadOut.textContent = state.load;
+    });
+
+    spR.addEventListener("input", ()=>{ state.speed = parseFloat(spR.value); });
+
+    $("btnFlex").addEventListener("click", ()=>{
+      state.auto=false;
+      state.contraction = clamp(state.contraction + 15, 10, 90);
+      syncUI(); updatePOE();
+    });
+
+    $("btnExtend").addEventListener("click", ()=>{
+      state.auto=false;
+      state.contraction = clamp(state.contraction - 15, 10, 90);
+      syncUI(); updatePOE();
+    });
+
+    $("btnAuto").addEventListener("click", ()=>{
+      state.auto = !state.auto;
+      state.playing = true;
+      $("btnAuto").textContent = state.auto ? "Stop Auto" : "Auto Walk";
+    });
+
+    $("btnReset").addEventListener("click", ()=>{
+      state.mode="arm";
+      state.contraction=55;
+      state.load=3;
+      state.speed=0.35;
+      state.auto=false;
+      state.t=0;
+      state.tendonTorn=false;
+      state.weakMuscle=false;
+      syncUI(); updatePOE(); setQuizForMode();
+      $("btnAuto").textContent="Auto Walk";
+    });
+
+    $("btnExplain").addEventListener("click", ()=>{
+      alert(
+        "ব্যাখ্যা (Explain):\n" +
+        "১) কঙ্কাল দেহকে দৃঢ়তা/আকার দেয়।\n" +
+        "২) পেশি সংকুচিত হলে টেন্ডন অস্থিকে টানে।\n" +
+        "৩) সন্ধিতে অস্থি ঘুরে/দোলে → চলন ঘটে।\n" +
+        "৪) বিরোধী পেশি: একদিকে টানলে অন্যদিকে ঢিলে হয়।"
+      );
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e)=>{
+      if(e.code==="Space"){ e.preventDefault(); state.playing=!state.playing; }
+      if(e.key==="g"||e.key==="G"){ state.showGrid=!state.showGrid; }
+      if(e.key==="l"||e.key==="L"){ state.showLabels=!state.showLabels; }
+    });
+
+    // ---------- Quiz bank ----------
+    const quizBank = {
+      arm: [
+        {q:"পেশি অস্থির সাথে সাধারণত কী দিয়ে যুক্ত থাকে?", opts:["লিগামেন্ট","টেন্ডন","চামড়া","স্নায়ু"], ans:1},
+        {q:"কনুই ভাঁজ করতে প্রধানত কোন পেশি বেশি সংকুচিত হয়?", opts:["বাইসেপস","ট্রাইসেপস","হৃদপেশি","ডায়াফ্রাম"], ans:0},
+        {q:"সন্ধির প্রধান কাজ কী?", opts:["রক্ত তৈরি","অস্থিকে যুক্ত ও নড়াচড়া সম্ভব করা","শ্বাস-প্রশ্বাস","হজম"], ans:1},
+      ],
+      walk: [
+        {q:"হাঁটার সময় কোনটি সবচেয়ে বেশি সমন্বয়ে কাজ করে?", opts:["শুধু অস্থি","শুধু পেশি","অস্থি+সন্ধি+পেশি","শুধু ত্বক"], ans:2},
+        {q:"পেশি সংকোচন-প্রসারণ না হলে কী হবে?", opts:["চলন বন্ধ","দৃঢ়তা বেড়ে যাবে","রক্তচাপ কমবে","শরীর আলো বিকিরণ করবে"], ans:0},
+        {q:"পায়ের হাঁটু কোন ধরনের সন্ধি (সহজ ধারণা)?", opts:["ঘূর্ণন","কব্জা/হিঞ্জ","স্থির","কোনোটিই নয়"], ans:1},
+      ],
+      injury: [
+        {q:"টেন্ডন ছিঁড়ে গেলে সবচেয়ে সরাসরি কী প্রভাব পড়বে?", opts:["অস্থি গলে যাবে","পেশির টান অস্থিতে যাবে না","চোখে দেখা যাবে না","রক্ত তৈরি বন্ধ"], ans:1},
+        {q:"পেশি দুর্বল হলে কী হতে পারে?", opts:["চলন কমে যাবে","অস্থি উধাও","ত্বক শক্ত","চুল গজাবে না"], ans:0},
+        {q:"লিগামেন্টের কাজ কী? (সহজ)", opts:["অস্থি-অস্থি যুক্ত করা","পেশি-অস্থি যুক্ত করা","রক্ত বহন","খাদ্য হজম"], ans:0},
+      ]
+    };
+
+    let currentQ = {q:"", opts:[], ans:0};
+
+    function pickRandomQ(mode){
+      const arr = quizBank[mode] || quizBank.arm;
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    function setQuizForMode(){
+      // reset radios
+      document.querySelectorAll('input[name="q1"]').forEach(r=>r.checked=false);
+      $("quizStatus").textContent = "উত্তর নির্বাচন করে “Check Answer” চাপুন।";
+      // set a new question
+      currentQ = pickRandomQ(state.mode);
+      const qEl = document.querySelector(".quiz > div:nth-child(2)");
+      qEl.textContent = "প্রশ্ন: " + currentQ.q;
+
+      const labels = document.querySelectorAll(".opt");
+      labels.forEach((lab,i)=>{
+        const inp = lab.querySelector("input");
+        inp.value = String.fromCharCode(65+i);
+        lab.lastChild.nodeValue = " " + currentQ.opts[i];
+      });
+    }
+
+    $("btnNewQ").addEventListener("click", setQuizForMode);
+
+    $("btnCheck").addEventListener("click", ()=>{
+      const picked = document.querySelector('input[name="q1"]:checked');
+      if(!picked){ $("quizStatus").textContent="⚠️ আগে একটি অপশন নির্বাচন করুন।"; return; }
+      const idx = picked.value.charCodeAt(0) - 65; // A=0
+      if(idx === currentQ.ans){
+        $("quizStatus").textContent = "✅ সঠিক! ভালো হয়েছে।";
+      }else{
+        $("quizStatus").textContent = `❌ ভুল। সঠিক উত্তর: ${currentQ.opts[currentQ.ans]}`;
+      }
+    });
+
+    // ---------- Drawing helpers ----------
+    function roundRect(ctx,x,y,w,h,r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr,y);
+      ctx.arcTo(x+w,y,x+w,y+h,rr);
+      ctx.arcTo(x+w,y+h,x,y+h,rr);
+      ctx.arcTo(x,y+h,x,y,rr);
+      ctx.arcTo(x,y,x+w,y,rr);
+      ctx.closePath();
+    }
+
+    function drawGrid(W,H){
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      const step = 40;
+      for(let x=0; x<=W; x+=step){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for(let y=0; y<=H; y+=step){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawInfoBox(x,y,w,h,title,lines){
+      ctx.save();
+      ctx.fillStyle="rgba(0,0,0,.28)";
+      ctx.strokeStyle="rgba(255,255,255,.10)";
+      roundRect(ctx,x,y,w,h,14);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle="rgba(255,255,255,.92)";
+      ctx.font="bold 13px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(title, x+12, y+20);
+
+      ctx.fillStyle="rgba(255,255,255,.78)";
+      ctx.font="12px ui-sans-serif, system-ui, sans-serif";
+      let yy=y+40;
+      for(const line of lines){ ctx.fillText(line, x+12, yy); yy+=18; }
+
+      ctx.restore();
+    }
+
+    // ---------- Core simulation (arm / walk / injury) ----------
+    function computeArmAngle(){
+      // elbow angle decreases as contraction increases; load reduces effective contraction
+      const c = state.contraction / 100;
+      const loadPenalty = 0.06 * state.load;
+      const effective = clamp(c - loadPenalty, 0.1, 0.95);
+
+      // map effective to angle range: 165 (straight) to 45 (flexed)
+      const theta = 165 - effective * 130;
+      return clamp(theta, 35, 170);
+    }
+
+    function computeWalkPhase(){
+      // auto mode oscillation
+      if(state.auto && state.playing && state.speed>0){
+        state.t += 0.02 * (0.2 + 2.4*state.speed);
+        // sin wave drives contraction between 25..80
+        const c = 52 + 28*Math.sin(state.t);
+        state.contraction = Math.round(clamp(c, 10, 90));
+        conR.value = state.contraction;
+        conOut.textContent = state.contraction;
+      }
+      // leg swing angle from contraction
+      const c = state.contraction/100;
+      const loadPenalty = 0.05 * state.load;
+      const effective = clamp(c - loadPenalty, 0.1, 0.95);
+      // swing: -25..+25 degrees
+      return (effective - 0.5) * 60;
+    }
+
+    function injuryEffect(){
+      // if tendon torn => movement is greatly reduced
+      // if weak muscle => limited contraction effect
+      let factor = 1;
+      if(state.tendonTorn) factor *= 0.25;
+      if(state.weakMuscle) factor *= 0.55;
+      // load increases difficulty
+      factor *= clamp(1 - 0.05*state.load, 0.55, 1);
+      return factor;
+    }
+
+    // ---------- Drawing primitives ----------
+    function drawBone(x1,y1,x2,y2,width, color){
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMusclePath(p1,p2,thickness, color, alpha=0.85){
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = thickness;
+      ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(p1.x,p1.y);
+      // a curved muscle belly
+      const mx=(p1.x+p2.x)/2;
+      const my=(p1.y+p2.y)/2 - 30;
+      ctx.quadraticCurveTo(mx,my,p2.x,p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTendon(p1,p2,color){
+      ctx.save();
+      ctx.strokeStyle=color;
+      ctx.lineWidth=6;
+      ctx.lineCap="round";
+      ctx.setLineDash([8,6]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x,p1.y);
+      ctx.lineTo(p2.x,p2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawLabel(text,x,y,color="rgba(255,255,255,.78)"){
+      if(!state.showLabels) return;
+      ctx.save();
+      ctx.fillStyle=color;
+      ctx.font="12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(text,x,y);
+      ctx.restore();
+    }
+
+    // ---------- Main draw ----------
+    function draw(){
+      resizeCanvasToDisplaySize();
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width, H = rect.height;
+
+      ctx.clearRect(0,0,W,H);
+      if(state.showGrid) drawGrid(W,H);
+
+      // scene anchor
+      const cx = W*0.45;
+      const cy = H*0.62;
+
+      // colors
+      const boneCol = "rgba(122,162,255,1)";
+      const muscleCol = "rgba(255,107,107,1)";
+      const tendonCol = "rgba(124,255,198,1)";
+
+      // background subtitle
+      ctx.save();
+      ctx.fillStyle="rgba(255,255,255,.7)";
+      ctx.font="12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("ডেমো: পেশি সংকুচিত → টেন্ডন টান → সন্ধিতে ঘূর্ণন/দোলন → চলন", 18, H-18);
+      ctx.restore();
+
+      // mode-specific drawing
+      const lines = [];
+      let theta = 0;
+      let musState = "";
+      let movState = "";
+
+      if(state.mode === "arm"){
+        // Arm model: upper arm fixed, forearm rotates around elbow joint
+        const elbow = {x: cx, y: cy-10};
+        const shoulder = {x: cx-120, y: cy-80};
+
+        // compute elbow angle
+        theta = computeArmAngle();
+
+        // forearm endpoint via rotation
+        const L1 = 150; // upper arm length
+        const L2 = 170; // forearm length
+        // upper arm direction to right/down
+        const upperEnd = elbow; // treat elbow as end
+        const upperStart = {x: elbow.x - 140, y: elbow.y - 70};
+
+        // forearm rotation around elbow: 0 means straight (to the right), negative bends upward
+        const rad = (180-theta) * Math.PI/180; // bend amount
+        const foreEnd = {
+          x: elbow.x + L2*Math.cos(0 + rad),
+          y: elbow.y + L2*Math.sin(0 + rad)
+        };
+
+        // draw bones
+        drawBone(upperStart.x, upperStart.y, elbow.x, elbow.y, 18, boneCol);
+        drawBone(elbow.x, elbow.y, foreEnd.x, foreEnd.y, 16, boneCol);
+
+        // joint
+        ctx.save();
+        ctx.fillStyle="rgba(148,163,184,.9)";
+        ctx.beginPath(); ctx.arc(elbow.x, elbow.y, 10, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+
+        // muscle endpoints (biceps-like)
+        // muscle attaches near shoulder/upper arm and near forearm close to elbow
+        const m1 = {x: upperStart.x + 35, y: upperStart.y + 25};
+        const m2 = {x: elbow.x + 35*Math.cos(rad+0.4), y: elbow.y + 35*Math.sin(rad+0.4)};
+        const tendonTo = {x: elbow.x + 20*Math.cos(rad+0.2), y: elbow.y + 20*Math.sin(rad+0.2)};
+
+        // injury factors
+        const factor = injuryEffect();
+        const effectiveCon = clamp((state.contraction/100) * factor, 0.1, 0.95);
+        const thickness = 18 - effectiveCon*7;
+
+        // draw tendon (can be torn in injury mode; but here normal)
+        drawTendon(m2, tendonTo, tendonCol);
+
+        // draw muscle belly
+        drawMusclePath(m1, m2, thickness, muscleCol, 0.85);
+
+        // muscle state
+        musState = (state.contraction >= 60) ? "সংকুচিত" : "প্রসারিত/ঢিলা";
+        movState = (theta < 110) ? "ভাঁজ" : "সোজা";
+
+        // labels
+        drawLabel("অস্থি", upperStart.x-10, upperStart.y-10);
+        drawLabel("সন্ধি (কনুই)", elbow.x-24, elbow.y+30);
+        drawLabel("পেশি", m1.x-12, m1.y-12);
+        drawLabel("টেন্ডন", (m2.x+tendonTo.x)/2 - 12, (m2.y+tendonTo.y)/2 - 10, "rgba(124,255,198,.9)");
+
+        lines.push(`সংকোচন = ${state.contraction}% (লোড ${state.load})`);
+        lines.push(`সন্ধির কোণ θ ≈ ${fmt(theta,0)}°`);
+        lines.push(`পেশি অবস্থা: ${musState}`);
+        lines.push(`চলন: হাত ${movState}`);
+
+        updateKPIs(theta, musState, `হাত ${movState}`);
+
+      } else if(state.mode === "walk"){
+        // Simple leg swing around hip joint
+        const hip = {x: cx-40, y: cy-120};
+        const kneeLen = 160;
+        const ankleLen = 140;
+
+        const swing = computeWalkPhase(); // -..+
+        theta = 90 + swing; // pseudo
+        const rad = swing * Math.PI/180;
+
+        const knee = {
+          x: hip.x + kneeLen*Math.sin(rad),
+          y: hip.y + kneeLen*Math.cos(rad)
+        };
+        const ankle = {
+          x: knee.x + ankleLen*Math.sin(rad*0.9),
+          y: knee.y + ankleLen*Math.cos(rad*0.9)
+        };
+
+        drawBone(hip.x, hip.y, knee.x, knee.y, 18, boneCol);
+        drawBone(knee.x, knee.y, ankle.x, ankle.y, 16, boneCol);
+
+        // joints
+        ctx.save();
+        ctx.fillStyle="rgba(148,163,184,.9)";
+        [hip,knee].forEach(p=>{ ctx.beginPath(); ctx.arc(p.x,p.y,10,0,Math.PI*2); ctx.fill(); });
+        ctx.restore();
+
+        // muscles (front/back simplified)
+        const factor = injuryEffect();
+        const effectiveCon = clamp((state.contraction/100) * factor, 0.1, 0.95);
+        const thickness = 18 - effectiveCon*7;
+
+        const mFront1 = {x: hip.x-60, y: hip.y+30};
+        const mFront2 = {x: knee.x-20, y: knee.y-10};
+        const mBack1  = {x: hip.x+50, y: hip.y+30};
+        const mBack2  = {x: knee.x+25, y: knee.y-5};
+
+        drawTendon(mFront2, {x:knee.x-5,y:knee.y-2}, tendonCol);
+        drawTendon(mBack2,  {x:knee.x+5,y:knee.y-2}, tendonCol);
+
+        drawMusclePath(mFront1, mFront2, thickness, muscleCol, 0.75);
+        drawMusclePath(mBack1, mBack2, thickness+2, "rgba(255,207,112,1)", 0.65);
+
+        musState = state.contraction >= 55 ? "একদল বেশি সংকুচিত" : "একদল বেশি প্রসারিত";
+        movState = state.auto ? "হাঁটা (Auto)" : "পা দোলানো";
+
+        drawLabel("হিপ সন্ধি", hip.x-26, hip.y-16);
+        drawLabel("হাঁটু সন্ধি", knee.x-26, knee.y+30);
+        drawLabel("অস্থি", hip.x-10, hip.y-45);
+        drawLabel("পেশি (সরল)", hip.x-90, hip.y+12);
+
+        lines.push(`Auto = ${state.auto ? "ON" : "OFF"} | স্পিড = ${fmt(state.speed,2)}`);
+        lines.push(`সংকোচন = ${state.contraction}% (লোড ${state.load})`);
+        lines.push(`Swing ≈ ${fmt(swing,0)}°`);
+        lines.push(`চলন: ${movState}`);
+
+        updateKPIs(90+swing, musState, movState);
+
+      } else {
+        // Injury demo (tendon torn / weak muscle toggled automatically)
+        const joint = {x: cx, y: cy-30};
+        const upper = {x: cx-150, y: cy-90};
+        theta = computeArmAngle();
+
+        const rad = (180-theta) * Math.PI/180;
+        const foreEnd = {x: joint.x + 170*Math.cos(rad), y: joint.y + 170*Math.sin(rad)};
+
+        drawBone(upper.x, upper.y, joint.x, joint.y, 18, boneCol);
+        drawBone(joint.x, joint.y, foreEnd.x, foreEnd.y, 16, boneCol);
+
+        // injury toggles (visual)
+        // tendon torn reduces effect; weak muscle reduces effect
+        // Here we use the toggles based on load/contraction for demo
+        state.tendonTorn = true;            // show torn tendon concept
+        state.weakMuscle = state.load >= 6; // heavy load -> "weakness" effect
+
+        const factor = injuryEffect();
+        const effectiveCon = clamp((state.contraction/100) * factor, 0.05, 0.95);
+
+        // tendon visual: broken line + gap
+        const m2 = {x: joint.x + 20*Math.cos(rad+0.3), y: joint.y + 20*Math.sin(rad+0.3)};
+        const tendonTo = {x: joint.x + 55*Math.cos(rad+0.2), y: joint.y + 55*Math.sin(rad+0.2)};
+        ctx.save();
+        ctx.strokeStyle="rgba(124,255,198,1)";
+        ctx.lineWidth=6; ctx.lineCap="round";
+        ctx.setLineDash([10,6]);
+        ctx.beginPath(); ctx.moveTo(m2.x, m2.y); ctx.lineTo(tendonTo.x, tendonTo.y); ctx.stroke();
+        ctx.setLineDash([]);
+        // gap marker
+        ctx.fillStyle="rgba(255,107,107,.95)";
+        ctx.beginPath(); ctx.arc((m2.x+tendonTo.x)/2, (m2.y+tendonTo.y)/2, 6, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+
+        // muscle belly
+        const m1 = {x: upper.x + 50, y: upper.y + 40};
+        const thickness = 18 - effectiveCon*7;
+        drawMusclePath(m1, m2, thickness, muscleCol, 0.85);
+
+        musState = state.weakMuscle ? "দুর্বল (লোড বেশি)" : "সংকুচিত (কিন্তু টান কম)";
+        movState = effectiveCon < 0.22 ? "চলন প্রায় বন্ধ" : "চলন কমে গেছে";
+
+        drawLabel("টেন্ডন ছিঁড়ে গেছে (উদাহরণ)", joint.x-90, joint.y+55, "rgba(255,207,112,.95)");
+        drawLabel("সন্ধি", joint.x-12, joint.y+30);
+        drawLabel("পেশি", m1.x-10, m1.y-12);
+
+        lines.push(`ইনজুরি: টেন্ডন ছেঁড়া = ON`);
+        lines.push(`দুর্বল পেশি: ${state.weakMuscle ? "ON" : "OFF"} (লোড ≥ 6 হলে ON)`);
+        lines.push(`কার্যকর সংকোচন ≈ ${fmt(effectiveCon*100,0)}%`);
+        lines.push(`ফল: ${movState}`);
+
+        updateKPIs(theta, musState, movState);
+      }
+
+      // info box
+      drawInfoBox(16, 16, Math.min(460, W-32), 112, "লাইভ ব্যাখ্যা", lines);
+
+      // title overlay
+      ctx.save();
+      ctx.fillStyle="rgba(255,255,255,.75)";
+      ctx.font="12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("Labels টগল: L | Grid টগল: G | Play/Pause: Space", 18, 150);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    // ---------- Init ----------
+    syncUI();
+    updatePOE();
+    setQuizForMode();
+    window.addEventListener("resize", ()=>{});
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

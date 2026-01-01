@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>গণিত (অধ্যায় ১৪): অনুপাত ও সদৃশতা — ওয়েব অ্যানিমেশন টিচিং এইড</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --muted:#9fb0d0;
+      --text:#e8efff;
+      --accent:#7aa2ff;
+      --accent2:#7cffc6;
+      --warn:#ffcf70;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Bengali", "Noto Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(122,162,255,.25), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 20%, rgba(124,255,198,.18), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      padding:18px 16px 8px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    header .top{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      justify-content:space-between;
+    }
+    h1{
+      font-size: clamp(18px, 2.6vw, 26px);
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:14px;
+      margin:6px 0 0;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 16px 28px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      main{grid-template-columns: 1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card header{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+    .card header h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background: rgba(0,0,0,.15);
+      white-space:nowrap;
+    }
+    .content{padding:14px}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1 1 240px}
+    label{display:block; font-size:13px; color:var(--muted); margin:10px 0 6px}
+    input[type="range"]{width:100%}
+    select, button{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+    }
+    button{
+      cursor:pointer;
+      transition: transform .05s ease, background .2s ease;
+    }
+    button:hover{background: rgba(122,162,255,.18)}
+    button:active{transform: scale(.99)}
+    .kpi{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 10px;
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .box .t{font-size:12px; color:var(--muted)}
+    .kpi .box .v{
+      font-size:16px;
+      margin-top:4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hint{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.14);
+      color: var(--muted);
+      font-size:13px;
+      background: rgba(255,255,255,.02);
+    }
+    canvas{
+      width:100%;
+      height:430px;
+      display:block;
+      background:
+        radial-gradient(700px 340px at 40% 20%, rgba(122,162,255,.12), transparent 60%),
+        radial-gradient(600px 300px at 70% 80%, rgba(124,255,198,.10), transparent 60%),
+        rgba(0,0,0,.18);
+    }
+    .legend{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      color:var(--muted);
+      font-size:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122,162,255,.2);
+    }
+    .dot2{
+      background: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(124,255,198,.2);
+    }
+    .steps{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .steps li{margin:8px 0}
+    .mini{
+      font-size:12px; color:var(--muted);
+      margin-top:8px;
+    }
+    .warn{
+      color: var(--warn);
+      font-weight:600;
+    }
+    .footer-note{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 16px 24px;
+      color: var(--muted);
+      font-size:12px;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <h1>গণিত (অধ্যায় ১৪): অনুপাত ও সদৃশতা — ইন্টার‍্যাক্টিভ অ্যানিমেশন</h1>
+        <p class="sub">শ্রেণি ৯–১০ (বাংলাদেশ) | Teaching Aid (HTML + CSS + JS) — অনুপাত, স্কেল ফ্যাক্টর, সদৃশ ত্রিভুজ</p>
+      </div>
+      <div class="pill">✅ ক্লাসে ডেমো: স্লাইডার টেনে পরিবর্তন দেখান</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- CANVAS CARD -->
+    <section class="card">
+      <header>
+        <h2>
+          <span>ভিজ্যুয়াল ডেমো (সদৃশতা)</span>
+          <span class="pill">Shift চাপলে Grid অন/অফ</span>
+        </h2>
+      </header>
+      <canvas id="simCanvas" width="980" height="520" aria-label="Similarity animation canvas"></canvas>
+      <div class="legend">
+        <div class="row" style="gap:8px;">
+          <span class="chip"><span class="dot"></span> ত্রিভুজ A (মূল)</span>
+          <span class="chip"><span class="dot dot2"></span> ত্রিভুজ B (স্কেল করা)</span>
+          <span class="chip">∠ গুলো সমান → সদৃশ</span>
+        </div>
+        <div>
+          <span class="chip">কী: <span class="kbd">Space</span> Play/Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS CARD -->
+    <section class="card">
+      <header>
+        <h2>
+          <span>কন্ট্রোল প্যানেল (অনুপাত + স্কেল)</span>
+          <span class="pill">POE/কার্যভিত্তিক শেখা</span>
+        </h2>
+      </header>
+
+      <div class="content">
+        <div class="row">
+          <div class="col">
+            <label for="mode">ডেমো নির্বাচন করুন</label>
+            <select id="mode">
+              <option value="similarity">সদৃশতা (Similarity)</option>
+              <option value="ratio">অনুপাত (Ratio)</option>
+              <option value="area">ক্ষেত্রফল অনুপাত (Area Ratio)</option>
+            </select>
+
+            <label for="scale">স্কেল ফ্যাক্টর (k): <span id="scaleOut" class="warn">1.50</span></label>
+            <input id="scale" type="range" min="0.5" max="3" step="0.01" value="1.5" />
+
+            <label for="angle">ত্রিভুজের কোণ (ডিগ্রি): <span id="angleOut" class="warn">35</span></label>
+            <input id="angle" type="range" min="20" max="60" step="1" value="35" />
+
+            <label for="animateSpeed">অ্যানিমেশন স্পিড</label>
+            <input id="animateSpeed" type="range" min="0" max="1" step="0.01" value="0.35" />
+
+            <div class="row" style="margin-top:10px">
+              <div class="col"><button id="btnReset">Reset</button></div>
+              <div class="col"><button id="btnSwap">A ↔ B Swap (শুধু দেখার জন্য)</button></div>
+            </div>
+
+            <div class="mini">টিপ: ক্লাসে “k বাড়লে বাহু/পরিসীমা/ক্ষেত্রফল কীভাবে বদলায়” জিজ্ঞেস করে স্লাইডার টানুন।</div>
+          </div>
+
+          <div class="col">
+            <div class="kpi">
+              <div class="box">
+                <div class="t">A এর বাহু (বেস, উচ্চতা)</div>
+                <div class="v" id="aSides">—</div>
+              </div>
+              <div class="box">
+                <div class="t">B এর বাহু (বেস, উচ্চতা)</div>
+                <div class="v" id="bSides">—</div>
+              </div>
+              <div class="box">
+                <div class="t">অনুপাত (B:A)</div>
+                <div class="v" id="ratioOut">—</div>
+              </div>
+              <div class="box">
+                <div class="t">ক্ষেত্রফল অনুপাত (B:A)</div>
+                <div class="v" id="areaOut">—</div>
+              </div>
+            </div>
+
+            <div class="hint" id="hintBox">
+              <b>Prediction (ধারণা):</b> k = 1.5 হলে B এর প্রতিটি বাহু A এর তুলনায় 1.5 গুণ হবে।  
+              <br/><b>Observation:</b> স্লাইডার টেনে দেখে মিলিয়ে নাও।  
+              <br/><b>Explanation:</b> সদৃশ চিত্রে বাহুর অনুপাত স্থির থাকে।
+            </div>
+
+            <ol class="steps" style="margin-top:10px">
+              <li><span class="warn">POE</span> পদ্ধতি: আগে অনুমান করো → পরে দেখে যাচাই → শেষে কারণ ব্যাখ্যা।</li>
+              <li>সদৃশতা যাচাই: <b>সমান কোণ</b> + <b>সমান বাহু অনুপাত</b>।</li>
+              <li>ক্ষেত্রফল সম্পর্ক: যদি স্কেল ফ্যাক্টর k, তবে ক্ষেত্রফল অনুপাত ≈ <b>k²</b>।</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-note">
+    ব্যবহার: ফাইলটি <span class="kbd">ratio_similarity.html</span> নামে সেভ করে ব্রাউজারে ওপেন করুন। প্রজেক্টর/স্মার্ট টিভিতে চালিয়ে ক্লাসে দেখাতে পারবেন।
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const fmt = (n, d=2) => Number(n).toFixed(d);
+    const gcd = (a,b)=>{ a=Math.round(a); b=Math.round(b); while(b){[a,b]=[b,a%b]} return Math.abs(a)||1; };
+    const reduceRatio = (x, y) => {
+      const g = gcd(x,y);
+      return [Math.round(x/g), Math.round(y/g)];
+    };
+
+    // ---------- Canvas setup ----------
+    const canvas = $("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Device pixel ratio for crisp text/lines
+    function resizeCanvasToDisplaySize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    // ---------- State ----------
+    let state = {
+      mode: "similarity",
+      k: 1.5,
+      angleDeg: 35,
+      speed: 0.35,
+      t: 0,
+      playing: true,
+      showGrid: true,
+      swap: false
+    };
+
+    // Base triangle dimensions (in pixels-ish units)
+    const baseA = {
+      base: 220,
+      height: 150
+    };
+
+    // ---------- UI bindings ----------
+    const modeSel = $("mode");
+    const scaleR = $("scale");
+    const angleR = $("angle");
+    const speedR = $("animateSpeed");
+    const scaleOut = $("scaleOut");
+    const angleOut = $("angleOut");
+
+    modeSel.addEventListener("change", () => { state.mode = modeSel.value; updateHint(); });
+    scaleR.addEventListener("input", () => { state.k = parseFloat(scaleR.value); scaleOut.textContent = fmt(state.k,2); updateNumbers(); updateHint(); });
+    angleR.addEventListener("input", () => { state.angleDeg = parseFloat(angleR.value); angleOut.textContent = Math.round(state.angleDeg); updateNumbers(); updateHint(); });
+    speedR.addEventListener("input", () => { state.speed = parseFloat(speedR.value); });
+
+    $("btnReset").addEventListener("click", () => {
+      state.k = 1.5; state.angleDeg = 35; state.speed = 0.35; state.mode = "similarity"; state.swap=false;
+      modeSel.value = state.mode;
+      scaleR.value = state.k; angleR.value = state.angleDeg; speedR.value = state.speed;
+      scaleOut.textContent = fmt(state.k,2); angleOut.textContent = Math.round(state.angleDeg);
+      updateNumbers(); updateHint();
+    });
+
+    $("btnSwap").addEventListener("click", () => { state.swap = !state.swap; updateHint(); });
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); state.playing = !state.playing; }
+      if (e.key === "Shift") { state.showGrid = !state.showGrid; }
+    });
+
+    // ---------- Math for a right-ish triangle with adjustable angle ----------
+    function trianglePoints(originX, originY, baseLen, heightLen, angleDeg) {
+      // Build triangle using base on x-axis, left point at origin.
+      // angleDeg controls the "lean" by shifting the top vertex horizontally.
+      const angle = angleDeg * Math.PI / 180;
+      // x shift of top vertex: small function of angle, clamped
+      const xShift = clamp(Math.tan((angle - Math.PI/6)) * 40, -60, 80);
+      const A = {x: originX, y: originY};
+      const B = {x: originX + baseLen, y: originY};
+      const C = {x: originX + baseLen*0.35 + xShift, y: originY - heightLen};
+      return {A,B,C};
+    }
+
+    function dist(p,q){ return Math.hypot(p.x-q.x, p.y-q.y); }
+    function areaTri(P){
+      // shoelace
+      return Math.abs((P.A.x*(P.B.y-P.C.y) + P.B.x*(P.C.y-P.A.y) + P.C.x*(P.A.y-P.B.y))/2);
+    }
+
+    // ---------- Drawing ----------
+    function drawGrid(w,h) {
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      const step = 40;
+      for(let x=0; x<=w; x+=step){
+        ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke();
+      }
+      for(let y=0; y<=h; y+=step){
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+      }
+      // Axis line
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.beginPath(); ctx.moveTo(0,h-80); ctx.lineTo(w,h-80); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTriangle(P, color, label) {
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color.replace("1)", "0.12)");
+      ctx.beginPath();
+      ctx.moveTo(P.A.x, P.A.y);
+      ctx.lineTo(P.B.x, P.B.y);
+      ctx.lineTo(P.C.x, P.C.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // vertices
+      const pts = [["A",P.A],["B",P.B],["C",P.C]];
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      for(const [name,p] of pts){
+        ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill();
+        ctx.fillText(name, p.x+8, p.y-8);
+      }
+
+      // label
+      ctx.font = "bold 14px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = color;
+      ctx.fillText(label, (P.A.x+P.B.x)/2 - 10, P.A.y + 26);
+
+      ctx.restore();
+    }
+
+    function drawSideLabels(P, color){
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,.25)";
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+
+      // base AB
+      const midAB = {x:(P.A.x+P.B.x)/2, y:(P.A.y+P.B.y)/2};
+      ctx.fillText("বেস", midAB.x-10, midAB.y+18);
+
+      // height indicator from C to base line
+      const foot = {x: P.C.x, y: P.A.y};
+      ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(P.C.x, P.C.y); ctx.lineTo(foot.x, foot.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText("উচ্চতা", foot.x+8, (P.C.y+foot.y)/2);
+
+      ctx.restore();
+    }
+
+    function drawInfoBox(x,y,w,h, title, lines){
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      ctx.lineWidth = 1;
+      roundRect(ctx, x,y,w,h, 14);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.font = "bold 13px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(title, x+12, y+20);
+
+      ctx.fillStyle = "rgba(255,255,255,.78)";
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      let yy = y+40;
+      for(const line of lines){
+        ctx.fillText(line, x+12, yy);
+        yy += 18;
+      }
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    // ---------- Updates ----------
+    function updateNumbers(){
+      const k = state.k;
+      const aBase = baseA.base;
+      const aH = baseA.height;
+      const bBase = aBase*k;
+      const bH = aH*k;
+
+      // ratio B:A (base)
+      const [r1,r2] = reduceRatio(bBase, aBase);
+
+      // area ratio ~ k^2
+      const areaRatio = k*k;
+
+      $("aSides").textContent = `${fmt(aBase,0)}, ${fmt(aH,0)}`;
+      $("bSides").textContent = `${fmt(bBase,0)}, ${fmt(bH,0)}`;
+      $("ratioOut").textContent = `${r1}:${r2}  (≈ ${fmt(k,2)}:1)`;
+      $("areaOut").textContent = `${fmt(areaRatio,2)}:1  (≈ k²)`;
+    }
+
+    function updateHint(){
+      const k = state.k;
+      const mode = state.mode;
+      const swap = state.swap;
+
+      let title = "Prediction (ধারণা)";
+      let text = "";
+
+      if(mode === "similarity"){
+        text =
+          `k = ${fmt(k,2)} হলে ${swap?"A":"B"} ত্রিভুজের প্রতিটি বাহু ${swap?"B":"A"} এর তুলনায় ${fmt(k,2)} গুণ হবে। ` +
+          `কোণগুলো সমান থাকলে ত্রিভুজ দুটি সদৃশ।`;
+      }else if(mode === "ratio"){
+        text =
+          `অনুপাত মানে তুলনা। যদি B:A = ${fmt(k,2)}:1 হয়, তবে B এর বেস ও উচ্চতা A এর থেকে ${fmt(k,2)} গুণ বড়।`;
+      }else{
+        text =
+          `ক্ষেত্রফলের অনুপাত সবসময় k². এখানে k = ${fmt(k,2)} ⇒ ক্ষেত্রফল অনুপাত ≈ ${fmt(k*k,2)}:1।`;
+      }
+
+      $("hintBox").innerHTML =
+        `<b>${title}:</b> ${text}<br/>` +
+        `<b>Observation:</b> স্লাইডার টেনে দেখে যাচাই করো।<br/>` +
+        `<b>Explanation:</b> সদৃশ চিত্রে বাহুর অনুপাত স্থির থাকে, ক্ষেত্রফল অনুপাত k²।`;
+    }
+
+    // ---------- Animation loop ----------
+    function draw(){
+      resizeCanvasToDisplaySize();
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+
+      ctx.clearRect(0,0,W,H);
+
+      if(state.showGrid) drawGrid(W,H);
+
+      // animate a gentle pulse for k when playing (optional)
+      let k = state.k;
+      if(state.playing && state.speed > 0){
+        state.t += 0.016 * (0.2 + 2.2*state.speed);
+        const wobble = 0.06 * Math.sin(state.t);
+        k = clamp(state.k + wobble, 0.5, 3.0);
+      }
+
+      const aBase = baseA.base, aH = baseA.height;
+      const bBase = aBase*k, bH = aH*k;
+
+      // positions
+      const leftX = 90, baseY = H - 120;
+      const rightX = W/2 + 70;
+
+      const angle = state.angleDeg;
+
+      let triA = trianglePoints(leftX, baseY, aBase, aH, angle);
+      let triB = trianglePoints(rightX, baseY, bBase, bH, angle);
+
+      // swap just for explanation purposes
+      let PA = triA, PB = triB;
+      let labelA = "ত্রিভুজ A", labelB = "ত্রিভুজ B";
+      if(state.swap){
+        PA = triB; PB = triA;
+        labelA = "ত্রিভুজ B"; labelB = "ত্রিভুজ A";
+      }
+
+      // Colors
+      const colA = "rgba(122,162,255,1)";
+      const colB = "rgba(124,255,198,1)";
+
+      // Draw triangles
+      drawTriangle(PA, colA, labelA);
+      drawTriangle(PB, colB, labelB);
+
+      // side labels
+      drawSideLabels(PA, colA);
+      drawSideLabels(PB, colB);
+
+      // Info panel
+      const aArea = areaTri(PA);
+      const bArea = areaTri(PB);
+
+      const ratioSide = k;
+      const ratioArea = (bArea / aArea) || 0;
+
+      const mode = state.mode;
+      const lines = [];
+      if(mode === "similarity"){
+        lines.push(`স্কেল ফ্যাক্টর k ≈ ${fmt(ratioSide,2)}`);
+        lines.push(`বাহুর অনুপাত (B:A) ≈ ${fmt(ratioSide,2)}:1`);
+        lines.push(`ক্ষেত্রফল অনুপাত (B:A) ≈ ${fmt(ratioSide*ratioSide,2)}:1`);
+        lines.push(`(ডেমো অনুযায়ী) ≈ ${fmt(ratioArea,2)}:1`);
+      }else if(mode === "ratio"){
+        lines.push(`অনুপাত = তুলনা (B:A)`);
+        lines.push(`বেস/উচ্চতা ≈ ${fmt(ratioSide,2)}:1`);
+        lines.push(`k বাড়লে চিত্র বড় হয়`);
+        lines.push(`k কমলে চিত্র ছোট হয়`);
+      }else{
+        lines.push(`ক্ষেত্রফল অনুপাত = k²`);
+        lines.push(`k = ${fmt(ratioSide,2)} ⇒ k² = ${fmt(ratioSide*ratioSide,2)}`);
+        lines.push(`ক্যানভাস মাপ অনুযায়ী ≈ ${fmt(ratioArea,2)}:1`);
+        lines.push(`স্কেল দ্বিগুণ ⇒ ক্ষেত্রফল ৪ গুণ`);
+      }
+
+      drawInfoBox(16, 16, Math.min(420, W-32), 112, "লাইভ রেজাল্ট", lines);
+
+      // Footer captions
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,.70)";
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("কোণ একই রাখা হয়েছে → সদৃশতার ধারণা স্পষ্ট হয়", 18, H-18);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    // init
+    scaleOut.textContent = fmt(state.k,2);
+    angleOut.textContent = Math.round(state.angleDeg);
+    updateNumbers();
+    updateHint();
+    window.addEventListener("resize", updateNumbers);
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
